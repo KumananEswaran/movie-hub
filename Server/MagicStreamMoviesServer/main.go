@@ -17,7 +17,10 @@ import (
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/repository"
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/service"
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/tmdb"
+	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/worker"
 )
+
+const reviewWorkers = 3
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
@@ -60,7 +63,22 @@ func run(log *slog.Logger) error {
 	movies := service.NewMovies(movieRepo, userRepo,
 		ai.NewOpenAI(cfg.OpenAIKey, cfg.PromptTemplate), cfg.RecommendedLimit)
 
-	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), importer, tokens, cfg.AllowedOrigins, log)
+	reviewRepo := repository.NewReviews(db)
+	pool := worker.New(reviewRepo, movies, log, reviewWorkers)
+	reviews := service.NewReviews(reviewRepo, movieRepo, userRepo, pool.Wake)
+
+	workersDone := make(chan struct{})
+	go func() {
+		pool.Run(ctx)
+		close(workersDone)
+	}()
+	// Deferred after Disconnect, so it runs first and workers keep their database.
+	defer func() {
+		stop()
+		<-workersDone
+	}()
+
+	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), reviews, importer, tokens, cfg.AllowedOrigins, log)
 	if err != nil {
 		return err
 	}

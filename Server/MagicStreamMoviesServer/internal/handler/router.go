@@ -15,12 +15,13 @@ import (
 type Handler struct {
 	movies   *service.Movies
 	users    *service.Users
+	reviews  *service.Reviews
 	importer *service.Importer
 	log      *slog.Logger
 }
 
-func NewRouter(movies *service.Movies, users *service.Users, importer *service.Importer, tokens *auth.Manager, origins []string, log *slog.Logger) (*gin.Engine, error) {
-	h := &Handler{movies: movies, users: users, importer: importer, log: log}
+func NewRouter(movies *service.Movies, users *service.Users, reviews *service.Reviews, importer *service.Importer, tokens *auth.Manager, origins []string, log *slog.Logger) (*gin.Engine, error) {
+	h := &Handler{movies: movies, users: users, reviews: reviews, importer: importer, log: log}
 
 	router := gin.New()
 	// Without this, clients could spoof their IP and dodge the rate limit.
@@ -43,6 +44,7 @@ func NewRouter(movies *service.Movies, users *service.Users, importer *service.I
 	})
 	router.GET("/movies", h.listMovies)
 	router.GET("/movie/:imdb_id", h.getMovie)
+	router.GET("/movie/:imdb_id/reviews", h.listReviews)
 	router.GET("/genres", h.listGenres)
 	router.POST("/register", h.register)
 	router.POST("/login", middleware.RateLimit(12*time.Second, 5), h.login)
@@ -51,6 +53,10 @@ func NewRouter(movies *service.Movies, users *service.Users, importer *service.I
 
 	protected := router.Group("/", middleware.Auth(tokens))
 	protected.GET("/recommendedmovies", h.recommendedMovies)
+	reviewLimit := middleware.RateLimit(20*time.Second, 5)
+	protected.POST("/movie/:imdb_id/reviews", reviewLimit, h.createReview)
+	protected.PATCH("/reviews/:id", reviewLimit, h.editReview)
+	protected.DELETE("/reviews/:id", h.deleteReview)
 
 	admin := protected.Group("/", middleware.RequireAdmin())
 	admin.POST("/addmovie", h.addMovie)

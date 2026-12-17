@@ -18,7 +18,7 @@ func TestAccessRules(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	tokens := auth.NewManager("access", "refresh")
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	router, err := NewRouter(nil, nil, nil, tokens, []string{allowed}, log)
+	router, err := NewRouter(nil, nil, nil, nil, tokens, []string{allowed}, log)
 	if err != nil {
 		t.Fatal(err)
 	}
