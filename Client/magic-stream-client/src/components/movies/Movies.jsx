@@ -1,6 +1,6 @@
 import Movie from "../movie/Movie";
 
-const Movies = ({movies, updateMovieReview, message}) => {
+const Movies = ({movies, updateMovieReview, onEdit, onDelete, message}) => {
   return (
     <div className="containers mt-4">
       <div className="row">
@@ -10,6 +10,8 @@ const Movies = ({movies, updateMovieReview, message}) => {
               key={movie._id}
               updateMovieReview={updateMovieReview}
               movie={movie}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
           ))
         ) : (

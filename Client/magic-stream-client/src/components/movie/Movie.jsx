@@ -1,6 +1,6 @@
 import Button from "react-bootstrap/Button";
 
-const Movie = ({movie, updateMovieReview}) => {
+const Movie = ({movie, updateMovieReview, onEdit, onDelete}) => {
   return (
     <div className="col-md-4 mb-4">
       <div className="card h-100 shadow-sm">
@@ -32,6 +32,24 @@ const Movie = ({movie, updateMovieReview}) => {
           >
             Review
           </Button>
+        )}
+        {onEdit && onDelete && (
+          <div className="d-flex gap-2 mx-3 mb-3">
+            <Button
+              variant="outline-secondary"
+              className="flex-fill"
+              onClick={() => onEdit(movie)}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="outline-danger"
+              className="flex-fill"
+              onClick={() => onDelete(movie)}
+            >
+              Delete
+            </Button>
+          </div>
         )}
       </div>
     </div>

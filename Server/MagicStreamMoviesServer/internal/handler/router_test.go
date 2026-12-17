@@ -18,7 +18,7 @@ func TestAccessRules(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	tokens := auth.NewManager("access", "refresh")
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	router, err := NewRouter(nil, nil, tokens, []string{allowed}, log)
+	router, err := NewRouter(nil, nil, nil, tokens, []string{allowed}, log)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,6 +35,8 @@ func TestAccessRules(t *testing.T) {
 		{"no cookie", "GET", "/recommendedmovies", "", "", http.StatusUnauthorized},
 		{"refresh token used as access token", "GET", "/recommendedmovies", "", refreshToken, http.StatusUnauthorized},
 		{"user on admin route", "POST", "/addmovie", allowed, userToken, http.StatusForbidden},
+		{"user cannot delete", "DELETE", "/movie/tt1", allowed, userToken, http.StatusForbidden},
+		{"user cannot import", "POST", "/admin/tmdb/import", allowed, userToken, http.StatusForbidden},
 		{"cross-site post", "POST", "/logout", "http://evil.example", userToken, http.StatusForbidden},
 	}
 

@@ -24,3 +24,11 @@ type Movie struct {
 	AdminReview string        `bson:"admin_review" json:"admin_review"`
 	Ranking     Ranking       `bson:"ranking" json:"ranking" validate:"required"`
 }
+
+// MovieUpdate holds an edit; empty fields are left unchanged.
+type MovieUpdate struct {
+	Title      string  `bson:"title,omitempty" json:"title" validate:"omitempty,min=2,max=500"`
+	PosterPath string  `bson:"poster_path,omitempty" json:"poster_path" validate:"omitempty,url"`
+	YouTubeID  string  `bson:"youtube_id,omitempty" json:"youtube_id"`
+	Genre      []Genre `bson:"genre,omitempty" json:"genre" validate:"omitempty,dive"`
+}

@@ -13,13 +13,14 @@ import (
 )
 
 type Handler struct {
-	movies *service.Movies
-	users  *service.Users
-	log    *slog.Logger
+	movies   *service.Movies
+	users    *service.Users
+	importer *service.Importer
+	log      *slog.Logger
 }
 
-func NewRouter(movies *service.Movies, users *service.Users, tokens *auth.Manager, origins []string, log *slog.Logger) (*gin.Engine, error) {
-	h := &Handler{movies: movies, users: users, log: log}
+func NewRouter(movies *service.Movies, users *service.Users, importer *service.Importer, tokens *auth.Manager, origins []string, log *slog.Logger) (*gin.Engine, error) {
+	h := &Handler{movies: movies, users: users, importer: importer, log: log}
 
 	router := gin.New()
 	// Without this, clients could spoof their IP and dodge the rate limit.
@@ -32,7 +33,7 @@ func NewRouter(movies *service.Movies, users *service.Users, tokens *auth.Manage
 		AllowOrigins:     origins,
 		AllowMethods:     []string{"GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
-		ExposeHeaders:    []string{"Content-Length"},
+		ExposeHeaders:    []string{"Content-Length", totalHeader},
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
 	}))
@@ -54,6 +55,10 @@ func NewRouter(movies *service.Movies, users *service.Users, tokens *auth.Manage
 	admin := protected.Group("/", middleware.RequireAdmin())
 	admin.POST("/addmovie", h.addMovie)
 	admin.PATCH("/updatereview/:imdb_id", h.updateReview)
+	admin.PATCH("/movie/:imdb_id", h.editMovie)
+	admin.DELETE("/movie/:imdb_id", h.deleteMovie)
+	admin.GET("/admin/tmdb/search", h.searchTMDB)
+	admin.POST("/admin/tmdb/import", h.importTMDB)
 
 	return router, nil
 }

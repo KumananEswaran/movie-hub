@@ -39,12 +39,18 @@ Done when: the app behaves as before and `go test ./...` passes.
 
 - Import concurrently with `errgroup` and `SetLimit(5)`; one failure doesn't stop the rest.
 - Return a result per movie: imported, skipped (already exists) or failed (for example, no trailer).
-- Match TMDB genres to your genres by name, because the IDs differ.
+- Match TMDB genres to your genres by name, because the IDs differ. Missing genres are added.
 - Imported movies start as unranked.
 - Add pagination and search to `GET /movies`.
 - Keep the TMDB key on the server and show TMDB attribution in the footer.
 
 Done when: an admin can import, edit and delete movies from the app.
+
+Seeding (`go run ./cmd/seed`), so later phases have content:
+
+- [ ] Import a set list of movies using the importer
+- [ ] Create a demo user (with favourite genres) and a demo admin
+- [ ] Safe to run twice without duplicates
 
 ## Phase 2: UI redesign (Hallmark)
 
@@ -81,6 +87,10 @@ Data: a `reviews` collection with movie, user, text, status (`pending`, `process
 
 Done when: posting a review returns immediately, and pending reviews survive a restart.
 
+Seeding:
+
+- [ ] Add labelled sample reviews with rankings already set, so no OpenAI calls are needed
+
 ## Phase 4: watch party
 
 | Endpoint | Purpose |
@@ -110,6 +120,13 @@ Done when: two browsers stay in sync and the race test passes.
 - [ ] Set the trusted proxy so the login rate limit sees real client IPs
 - [ ] README with screenshots, architecture diagram and design decisions
 - [ ] Measure review response time and watch-party capacity, and report only measured numbers
+
+Demo access for reviewers:
+
+- [ ] "Demo user" and "Demo admin" buttons on the login page
+- [ ] `docker compose up` runs the seed
+- [ ] Rate limit AI calls and reset demo data on a schedule, since anyone can use the demo admin
+- [ ] README explains what to try, including opening a watch room in two tabs
 
 ## Not included
 

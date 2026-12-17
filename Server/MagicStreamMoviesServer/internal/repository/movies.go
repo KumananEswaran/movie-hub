@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/models"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -23,8 +24,51 @@ func NewMovies(db *mongo.Database) *Movies {
 	}
 }
 
-func (r *Movies) List(ctx context.Context) ([]models.Movie, error) {
-	return findAll[models.Movie](ctx, r.movies, bson.M{})
+// List returns one page of movies and the total number that match the title search.
+func (r *Movies) List(ctx context.Context, search string, page, limit int64) ([]models.Movie, int64, error) {
+	filter := bson.M{}
+	if search != "" {
+		filter["title"] = bson.Regex{Pattern: regexp.QuoteMeta(search), Options: "i"}
+	}
+
+	total, err := r.movies.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	opts := options.Find().
+		SetSort(bson.D{{Key: "title", Value: 1}, {Key: "_id", Value: 1}}).
+		SetSkip((page - 1) * limit).
+		SetLimit(limit)
+	movies, err := findAll[models.Movie](ctx, r.movies, filter, opts)
+	return movies, total, err
+}
+
+func (r *Movies) Update(ctx context.Context, imdbID string, changes models.MovieUpdate) error {
+	result, err := r.movies.UpdateOne(ctx, bson.M{"imdb_id": imdbID}, bson.M{"$set": changes})
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *Movies) Delete(ctx context.Context, imdbID string) error {
+	result, err := r.movies.DeleteOne(ctx, bson.M{"imdb_id": imdbID})
+	if err != nil {
+		return err
+	}
+	if result.DeletedCount == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *Movies) AddGenre(ctx context.Context, genre models.Genre) error {
+	_, err := r.genres.InsertOne(ctx, genre)
+	return err
 }
 
 func (r *Movies) Get(ctx context.Context, imdbID string) (models.Movie, error) {

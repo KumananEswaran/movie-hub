@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,7 +16,10 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
-const dbTimeout = 10 * time.Second
+const (
+	dbTimeout   = 10 * time.Second
+	totalHeader = "X-Total-Count"
+)
 
 var validate = validator.New()
 
@@ -28,11 +32,14 @@ func (h *Handler) listMovies(c *gin.Context) {
 	ctx, cancel := requestContext(c)
 	defer cancel()
 
-	movies, err := h.movies.List(ctx)
+	page := queryInt(c, "page", 1, 10000)
+	limit := queryInt(c, "limit", 12, 100)
+	movies, total, err := h.movies.List(ctx, strings.TrimSpace(c.Query("q")), page, limit)
 	if err != nil {
 		h.fail(c, http.StatusInternalServerError, "Failed to fetch movies.", err)
 		return
 	}
+	c.Header(totalHeader, strconv.FormatInt(total, 10))
 	c.JSON(http.StatusOK, movies)
 }
 
@@ -123,4 +130,51 @@ func (h *Handler) listGenres(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, genres)
+}
+
+func (h *Handler) editMovie(c *gin.Context) {
+	var changes models.MovieUpdate
+	if err := c.ShouldBindJSON(&changes); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
+		return
+	}
+	if err := validate.Struct(changes); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Validation failed", "details": err.Error()})
+		return
+	}
+	if changes.Title == "" && changes.PosterPath == "" && changes.YouTubeID == "" && len(changes.Genre) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nothing to update"})
+		return
+	}
+
+	ctx, cancel := requestContext(c)
+	defer cancel()
+
+	h.respondToChange(c, h.movies.Update(ctx, c.Param("imdb_id"), changes), "Failed to update movie")
+}
+
+func (h *Handler) deleteMovie(c *gin.Context) {
+	ctx, cancel := requestContext(c)
+	defer cancel()
+
+	h.respondToChange(c, h.movies.Delete(ctx, c.Param("imdb_id")), "Failed to delete movie")
+}
+
+func (h *Handler) respondToChange(c *gin.Context, err error, message string) {
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		c.JSON(http.StatusNotFound, gin.H{"error": "Movie not found"})
+	case err != nil:
+		h.fail(c, http.StatusInternalServerError, message, err)
+	default:
+		c.Status(http.StatusNoContent)
+	}
+}
+
+func queryInt(c *gin.Context, name string, fallback, highest int64) int64 {
+	n, err := strconv.ParseInt(c.Query(name), 10, 64)
+	if err != nil || n < 1 {
+		return fallback
+	}
+	return min(n, highest)
 }

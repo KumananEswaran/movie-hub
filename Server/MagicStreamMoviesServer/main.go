@@ -16,6 +16,7 @@ import (
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/handler"
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/repository"
 	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/service"
+	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/tmdb"
 )
 
 func main() {
@@ -54,10 +55,12 @@ func run(log *slog.Logger) error {
 
 	tokens := auth.NewManager(cfg.AccessSecret, cfg.RefreshSecret)
 	userRepo := repository.NewUsers(db)
-	movies := service.NewMovies(repository.NewMovies(db), userRepo,
+	movieRepo := repository.NewMovies(db)
+	importer := service.NewImporter(tmdb.New(cfg.TMDBKey), movieRepo)
+	movies := service.NewMovies(movieRepo, userRepo,
 		ai.NewOpenAI(cfg.OpenAIKey, cfg.PromptTemplate), cfg.RecommendedLimit)
 
-	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), tokens, cfg.AllowedOrigins, log)
+	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), importer, tokens, cfg.AllowedOrigins, log)
 	if err != nil {
 		return err
 	}

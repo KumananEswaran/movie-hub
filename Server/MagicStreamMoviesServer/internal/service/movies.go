@@ -15,7 +15,10 @@ const unranked = 999
 var ErrUnknownRanking = errors.New("model reply matched no ranking")
 
 type MovieStore interface {
-	List(ctx context.Context) ([]models.Movie, error)
+	List(ctx context.Context, search string, page, limit int64) ([]models.Movie, int64, error)
+	Update(ctx context.Context, imdbID string, changes models.MovieUpdate) error
+	Delete(ctx context.Context, imdbID string) error
+	AddGenre(ctx context.Context, genre models.Genre) error
 	Get(ctx context.Context, imdbID string) (models.Movie, error)
 	Insert(ctx context.Context, movie models.Movie) (any, error)
 	UpdateReview(ctx context.Context, imdbID, review string, ranking models.Ranking) error

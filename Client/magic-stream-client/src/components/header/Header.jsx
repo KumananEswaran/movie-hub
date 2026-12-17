@@ -28,6 +28,11 @@ const Header = ({handleLogout}) => {
             <Nav.Link as={NavLink} to="/recommended">
               Recommended
             </Nav.Link>
+            {auth?.role === "ADMIN" && (
+              <Nav.Link as={NavLink} to="/admin/import">
+                Import
+              </Nav.Link>
+            )}
           </Nav>
           <Nav className="ms-auto align-items-center">
             {auth ? (

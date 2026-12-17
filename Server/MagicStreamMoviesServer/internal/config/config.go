@@ -16,6 +16,7 @@ type Config struct {
 	AccessSecret     string
 	RefreshSecret    string
 	OpenAIKey        string
+	TMDBKey          string
 	PromptTemplate   string
 	RecommendedLimit int64
 	AllowedOrigins   []string
@@ -32,6 +33,7 @@ func Load() (Config, error) {
 		AccessSecret:     os.Getenv("SECRET_KEY"),
 		RefreshSecret:    os.Getenv("SECRET_REFRESH_KEY"),
 		OpenAIKey:        os.Getenv("OPENAI_API_KEY"),
+		TMDBKey:          os.Getenv("TMDB_API_KEY"),
 		PromptTemplate:   os.Getenv("BASE_PROMPT_TEMPLATE"),
 		RecommendedLimit: 5,
 	}
