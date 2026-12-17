@@ -49,6 +49,18 @@ func (s *Movies) Review(ctx context.Context, imdbID, review string) (models.Rank
 		return models.Ranking{}, err
 	}
 
+	ranking, err := s.Rank(ctx, review)
+	if err != nil {
+		return models.Ranking{}, err
+	}
+
+	if err := s.UpdateReview(ctx, imdbID, review, ranking); err != nil {
+		return models.Ranking{}, err
+	}
+	return ranking, nil
+}
+
+func (s *Movies) Rank(ctx context.Context, text string) (models.Ranking, error) {
 	rankings, err := s.Rankings(ctx)
 	if err != nil {
 		return models.Ranking{}, err
@@ -61,7 +73,7 @@ func (s *Movies) Review(ctx context.Context, imdbID, review string) (models.Rank
 		}
 	}
 
-	reply, err := s.classifier.Classify(ctx, review, labels)
+	reply, err := s.classifier.Classify(ctx, text, labels)
 	if err != nil {
 		return models.Ranking{}, fmt.Errorf("classify review: %w", err)
 	}
@@ -69,10 +81,6 @@ func (s *Movies) Review(ctx context.Context, imdbID, review string) (models.Rank
 	ranking, ok := matchRanking(reply, rankings)
 	if !ok {
 		return models.Ranking{}, fmt.Errorf("%w: %q", ErrUnknownRanking, reply)
-	}
-
-	if err := s.UpdateReview(ctx, imdbID, review, ranking); err != nil {
-		return models.Ranking{}, err
 	}
 	return ranking, nil
 }
