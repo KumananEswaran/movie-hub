@@ -51,7 +51,6 @@ const Login = () => {
         style={{maxWidth: 400, width: "100%"}}
       >
         <div className="text-center mb-4">
-          <img src={logo} alt="Logo" width={60} className="mb-2" />
           <h2 className="fw-bold">Sign In</h2>
           <p className="text-muted">
             Welcome back! Please login to your account.
