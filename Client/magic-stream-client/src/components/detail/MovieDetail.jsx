@@ -1,8 +1,9 @@
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import axiosClient from "../../api/axiosConfig";
 import useAuth from "../../hook/useAuth";
 import useAxiosPrivate from "../../hook/useAxiosPrivate";
+import AudienceReviews from "../reviews/AudienceReviews";
 import Spinner from "../spinner/Spinner";
 
 const MovieDetail = () => {
@@ -13,12 +14,18 @@ const MovieDetail = () => {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
+  const loadMovie = useCallback(
+    () =>
+      axiosClient
+        .get(`/movie/${imdb_id}`)
+        .then(({data}) => setMovie(data))
+        .catch(() => setError("Could not load this movie")),
+    [imdb_id],
+  );
+
   useEffect(() => {
-    axiosClient
-      .get(`/movie/${imdb_id}`)
-      .then(({data}) => setMovie(data))
-      .catch(() => setError("Could not load this movie"));
-  }, [imdb_id]);
+    loadMovie();
+  }, [loadMovie]);
 
   const remove = async () => {
     if (!window.confirm(`Delete "${movie.title}"?`)) return;
@@ -59,12 +66,19 @@ const MovieDetail = () => {
             {movie.genre.map((g) => g.genre_name).join(" · ")}
             {movie.ranking.ranking_value !== 999 &&
               ` · ${movie.ranking.ranking_name}`}
+            {movie.audience_count > 0 &&
+              ` from ${movie.audience_count} ${movie.audience_count === 1 ? "review" : "reviews"}`}
           </p>
-          <p>{movie.admin_review || "No review yet."}</p>
+          {movie.admin_review && (
+            <>
+              <h3>Editor’s note</h3>
+              <p>{movie.admin_review}</p>
+            </>
+          )}
           {auth?.role === "ADMIN" && (
             <div className="row">
               <Link to={`/review/${imdb_id}`} className="btn btn-primary">
-                Write review
+                Editor’s note
               </Link>
               <Link to={`/admin/movies/${imdb_id}`} className="btn">
                 Edit
@@ -76,6 +90,7 @@ const MovieDetail = () => {
           )}
         </div>
       </div>
+      <AudienceReviews key={imdb_id} imdbId={imdb_id} onScoresChange={loadMovie} />
     </div>
   );
 };

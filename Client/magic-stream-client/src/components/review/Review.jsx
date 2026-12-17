@@ -34,7 +34,7 @@ const Review = () => {
       });
       navigate(`/movie/${imdb_id}`);
     } catch (err) {
-      setError(err.response?.data?.error ?? "Could not save the review");
+      setError(err.response?.data?.error ?? "Could not save the note");
       setSaving(false);
     }
   };
@@ -43,12 +43,12 @@ const Review = () => {
 
   return (
     <div className="wrap medium page">
-      <h2>{movie ? `Review ${movie.title}` : "Review"}</h2>
+      <h2>{movie ? `Editor’s note for ${movie.title}` : "Editor’s note"}</h2>
       {error && <p className="notice notice-error">{error}</p>}
       {movie && (
         <form onSubmit={submit}>
           <Field
-            label="Your review"
+            label="Note"
             as="textarea"
             rows={8}
             value={text}
@@ -57,7 +57,7 @@ const Review = () => {
           />
           <div className="row">
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? "Ranking..." : "Submit review"}
+              {saving ? "Ranking..." : "Save note"}
             </button>
             <Link to={`/movie/${imdb_id}`} className="btn">
               Cancel

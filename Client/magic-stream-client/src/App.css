@@ -71,6 +71,14 @@ fieldset { border: 0; padding: 0; margin: 0 0 var(--space-md); min-width: 0; }
 .detail .poster { max-width: 14rem; }
 @media (min-width: 48rem) { .detail { grid-template-columns: 14rem minmax(0, 1fr); } }
 
+.reviews { max-width: 40rem; margin-top: var(--space-xl); }
+.review-list { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.review { padding-block: var(--space-sm); border-top: 1px solid var(--color-rule); min-width: 0; }
+.review-text { margin: var(--space-2xs) 0 var(--space-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+.small { font-size: var(--text-sm); }
+.verdict { color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; }
+.count { margin-left: auto; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
 .pager { display: flex; justify-content: center; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
 .spinner { width: 3rem; height: 3rem; margin: 20vh auto; border-radius: 50%; border: 3px solid var(--color-rule); border-top-color: var(--color-accent); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
