@@ -1,5 +1,4 @@
 import {useState} from "react";
-import {Alert, Button, Container, Form} from "react-bootstrap";
 import useAxiosPrivate from "../../hook/useAxiosPrivate";
 
 const MAX_SELECTED = 20;
@@ -53,67 +52,61 @@ const ImportMovies = () => {
     );
 
   return (
-    <Container className="py-4">
-      <h2 className="mb-3">Import from TMDB</h2>
-      <Form onSubmit={search} className="d-flex gap-2 mb-3">
-        <Form.Control
+    <div className="wrap page">
+      <h2>Import from TMDB</h2>
+      <form onSubmit={search} className="search">
+        <input
+          className="input"
           aria-label="Movie title"
           placeholder="Search by title"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           required
         />
-        <Button type="submit" disabled={busy}>
+        <button type="submit" className="btn" disabled={busy}>
           Search
-        </Button>
-      </Form>
+        </button>
+      </form>
 
-      {error && <Alert variant="warning">{error}</Alert>}
+      {error && <p className="notice notice-error">{error}</p>}
       {report.map((item) => (
-        <Alert
-          key={item.tmdb_id}
-          variant={item.status === "imported" ? "success" : "secondary"}
-          className="py-2"
-        >
+        <p key={item.tmdb_id} className="notice">
           {item.title || item.tmdb_id}: {item.status}
           {item.reason && ` (${item.reason})`}
-        </Alert>
+        </p>
       ))}
 
       {results.length > 0 && (
         <>
-          <Button
-            variant="success"
-            className="mb-3"
-            onClick={importSelected}
-            disabled={
-              busy || selected.length === 0 || selected.length > MAX_SELECTED
-            }
-          >
-            {busy ? "Working..." : `Import selected (${selected.length})`}
-          </Button>
-          <div className="row">
+          <p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={importSelected}
+              disabled={busy || selected.length === 0 || selected.length > MAX_SELECTED}
+            >
+              {busy ? "Working..." : `Import selected (${selected.length})`}
+            </button>
+          </p>
+          <div className="grid">
             {results.map((movie) => (
-              <label key={movie.tmdb_id} className="col-6 col-md-3 mb-4">
-                {movie.poster_path && (
-                  <img
-                    src={movie.poster_path}
-                    alt=""
-                    className="img-fluid rounded mb-2"
-                  />
-                )}
-                <Form.Check
-                  type="checkbox"
-                  checked={selected.includes(movie.tmdb_id)}
-                  onChange={() => toggle(movie.tmdb_id)}
-                  label={`${movie.title} (${movie.release_date?.slice(0, 4) || "?"})`}
-                />
+              <label key={movie.tmdb_id} className="card">
+                {movie.poster_path && <img src={movie.poster_path} alt="" />}
+                <strong>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(movie.tmdb_id)}
+                    onChange={() => toggle(movie.tmdb_id)}
+                  />{" "}
+                  {movie.title}
+                </strong>
+                <span>{movie.release_date?.slice(0, 4)}</span>
               </label>
             ))}
           </div>
         </>
       )}
-    </Container>
+    </div>
   );
 };
 

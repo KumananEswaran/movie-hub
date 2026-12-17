@@ -28,7 +28,7 @@ func (f *fakeCatalog) Details(_ context.Context, id int) (tmdb.Details, error) {
 	}
 	time.Sleep(10 * time.Millisecond)
 
-	d := tmdb.Details{ImdbID: "tt" + string(rune('a'+id)), Title: "M", PosterPath: "p", YouTubeID: "y", Genres: []string{"Drama", "Science Fiction", "Western"}}
+	d := tmdb.Details{BackdropPath: "wide", ImdbID: "tt" + string(rune('a'+id)), Title: "M", PosterPath: "p", YouTubeID: "y", Genres: []string{"Drama", "Science Fiction", "Western"}}
 	switch id {
 	case 1:
 		return tmdb.Details{}, errors.New("boom")
@@ -44,8 +44,13 @@ type importStore struct {
 	MovieStore
 	inserted []models.Movie
 	added    []models.Genre
+	updated  []models.MovieUpdate
 }
 
+func (s *importStore) Update(_ context.Context, _ string, u models.MovieUpdate) error {
+	s.updated = append(s.updated, u)
+	return nil
+}
 func (s *importStore) Genres(context.Context) ([]models.Genre, error) {
 	return []models.Genre{{GenreID: 4, GenreName: "drama"}, {GenreID: 7, GenreName: "Sci-Fi"}}, nil
 }
@@ -79,6 +84,9 @@ func TestImport(t *testing.T) {
 		if results[i].Status != status {
 			t.Errorf("id %d: status = %s, want %s", ids[i], results[i].Status, status)
 		}
+	}
+	if len(store.updated) != 1 || store.updated[0].BackdropPath != "wide" {
+		t.Errorf("backdrop updates = %v", store.updated)
 	}
 	if len(store.inserted) != 9 {
 		t.Errorf("inserted = %d, want 9", len(store.inserted))

@@ -11,18 +11,14 @@ import RequiredAdmin from "./components/RequiredAdmin";
 import ImportMovies from "./components/admin/ImportMovies";
 import EditMovie from "./components/admin/EditMovie";
 import Footer from "./components/footer/Footer";
+import MovieDetail from "./components/detail/MovieDetail";
 import axiosClient from "./api/axiosConfig";
 import useAuth from "./hook/useAuth";
 
-import {Route, Routes, useNavigate} from "react-router-dom";
+import {Route, Routes} from "react-router-dom";
 
 function App() {
-  const navigate = useNavigate();
   const { setAuth } = useAuth();
-
-  const updateMovieReview = (imdb_id) => {
-    navigate(`/review/${imdb_id}`);
-  };
 
   const handleLogout = async () => {
     try {
@@ -41,10 +37,8 @@ function App() {
       <Header handleLogout={handleLogout} />
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route
-            index
-            element={<Home updateMovieReview={updateMovieReview} />}
-          ></Route>
+          <Route index element={<Home />}></Route>
+          <Route path="/movie/:imdb_id" element={<MovieDetail />}></Route>
           <Route path="/register" element={<Register />}></Route>
           <Route path="/login" element={<Login />}></Route>
           <Route element={<RequiredAuth />}>

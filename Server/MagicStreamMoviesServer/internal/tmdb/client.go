@@ -13,7 +13,10 @@ import (
 	"time"
 )
 
-const imageBase = "https://image.tmdb.org/t/p/w500"
+const (
+	imageBase    = "https://image.tmdb.org/t/p/w500"
+	backdropBase = "https://image.tmdb.org/t/p/w1280"
+)
 
 var ErrNotConfigured = errors.New("TMDB_API_KEY is not set")
 
@@ -31,11 +34,12 @@ type Result struct {
 }
 
 type Details struct {
-	ImdbID     string
-	Title      string
-	PosterPath string
-	YouTubeID  string
-	Genres     []string
+	BackdropPath string
+	ImdbID       string
+	Title        string
+	PosterPath   string
+	YouTubeID    string
+	Genres       []string
 }
 
 func New(key string) *Client {
@@ -64,10 +68,11 @@ func (c *Client) Search(ctx context.Context, query string) ([]Result, error) {
 
 func (c *Client) Details(ctx context.Context, id int) (Details, error) {
 	var body struct {
-		ImdbID     string `json:"imdb_id"`
-		Title      string `json:"title"`
-		PosterPath string `json:"poster_path"`
-		Genres     []struct {
+		ImdbID       string `json:"imdb_id"`
+		Title        string `json:"title"`
+		PosterPath   string `json:"poster_path"`
+		BackdropPath string `json:"backdrop_path"`
+		Genres       []struct {
 			Name string `json:"name"`
 		} `json:"genres"`
 		Videos struct {
@@ -84,6 +89,9 @@ func (c *Client) Details(ctx context.Context, id int) (Details, error) {
 		Title:      body.Title,
 		PosterPath: posterURL(body.PosterPath),
 		YouTubeID:  trailer(body.Videos.Results),
+	}
+	if body.BackdropPath != "" {
+		details.BackdropPath = backdropBase + body.BackdropPath
 	}
 	for _, g := range body.Genres {
 		details.Genres = append(details.Genres, g.Name)

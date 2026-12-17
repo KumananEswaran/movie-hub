@@ -62,6 +62,8 @@ Seeding (`go run ./cmd/seed`), so later phases have content:
 6. Add new pages: movie detail with trailer player, and admin import.
 7. Check at 320, 375, 414 and 768 px wide, plus loading, empty and error states.
 
+Status: done.
+
 Existing routes stay. Watch room and review screens use the same design when built.
 
 Done when: no page still has the old styling.

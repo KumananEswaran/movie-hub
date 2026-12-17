@@ -142,7 +142,7 @@ func (h *Handler) editMovie(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Validation failed", "details": err.Error()})
 		return
 	}
-	if changes.Title == "" && changes.PosterPath == "" && changes.YouTubeID == "" && len(changes.Genre) == 0 {
+	if changes.Title == "" && changes.PosterPath == "" && changes.YouTubeID == "" && changes.BackdropPath == "" && len(changes.Genre) == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Nothing to update"})
 		return
 	}

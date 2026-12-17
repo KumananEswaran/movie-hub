@@ -1,38 +1,34 @@
 import {useEffect, useState} from "react";
 import useAxiosPrivate from "../../hook/useAxiosPrivate";
 import Movies from "../movies/Movies";
+import Spinner from "../spinner/Spinner";
 
 const Recommended = () => {
-  const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState();
+  const [movies, setMovies] = useState(null);
+  const [message, setMessage] = useState("");
   const axiosPrivate = useAxiosPrivate();
 
   useEffect(() => {
-    const fetchRecommendedMovies = async () => {
-      setLoading(true);
-      setMessage("");
+    axiosPrivate
+      .get("/recommendedmovies")
+      .then(({data}) => {
+        setMovies(data);
+        setMessage("No recommendations for your genres yet");
+      })
+      .catch((error) => {
+        console.error("Error fetching recommended movies:", error);
+        setMovies([]);
+        setMessage("Could not load recommendations");
+      });
+  }, [axiosPrivate]);
 
-      try {
-        const response = await axiosPrivate.get("/recommendedmovies");
-        setMovies(response.data);
-      } catch (error) {
-        console.error("Error fetching recommmended movies:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchRecommendedMovies();
-  }, []);
+  if (!movies) return <Spinner />;
 
   return (
-    <>
-      {loading ? (
-        <h2>Loading...</h2>
-      ) : (
-        <Movies movies={movies} message={message} />
-      )}
-    </>
+    <div className="wrap page">
+      <h2>Recommended for you</h2>
+      <Movies movies={movies} message={message} />
+    </div>
   );
 };
 

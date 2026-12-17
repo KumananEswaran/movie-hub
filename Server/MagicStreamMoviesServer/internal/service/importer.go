@@ -59,7 +59,6 @@ func (s *Importer) Import(ctx context.Context, ids []int) ([]ImportResult, error
 	group.SetLimit(maxConcurrentFetches)
 	for i, id := range ids {
 		group.Go(func() error {
-			// Errors are kept per movie, so one failure doesn't stop the rest.
 			details[i], fetchErrs[i] = s.Details(ctx, id)
 			return nil
 		})
@@ -91,8 +90,14 @@ func (s *Importer) save(ctx context.Context, d tmdb.Details, genres *[]models.Ge
 		return StatusFailed, "no genre"
 	}
 
-	_, err := s.store.Get(ctx, d.ImdbID)
+	existing, err := s.store.Get(ctx, d.ImdbID)
 	if err == nil {
+		// Movies saved before wide images were stored get theirs filled in.
+		if existing.BackdropPath == "" && d.BackdropPath != "" {
+			if err := s.store.Update(ctx, d.ImdbID, models.MovieUpdate{BackdropPath: d.BackdropPath}); err != nil {
+				return StatusFailed, "database error"
+			}
+		}
 		return StatusSkipped, "already exists"
 	}
 	if !errors.Is(err, repository.ErrNotFound) {
@@ -100,11 +105,12 @@ func (s *Importer) save(ctx context.Context, d tmdb.Details, genres *[]models.Ge
 	}
 
 	movie := models.Movie{
-		ImdbID:     d.ImdbID,
-		Title:      d.Title,
-		PosterPath: d.PosterPath,
-		YouTubeID:  d.YouTubeID,
-		Ranking:    ranking,
+		BackdropPath: d.BackdropPath,
+		ImdbID:       d.ImdbID,
+		Title:        d.Title,
+		PosterPath:   d.PosterPath,
+		YouTubeID:    d.YouTubeID,
+		Ranking:      ranking,
 	}
 	for _, name := range d.Genres {
 		genre, err := s.genre(ctx, name, genres)

@@ -15,20 +15,22 @@ type Ranking struct {
 }
 
 type Movie struct {
-	ID          bson.ObjectID `bson:"_id,omitempty" json:"_id,omitempty"`
-	ImdbID      string        `bson:"imdb_id" json:"imdb_id" validate:"required"`
-	Title       string        `bson:"title" json:"title" validate:"required,min=2,max=500"`
-	PosterPath  string        `bson:"poster_path" json:"poster_path" validate:"required,url"`
-	YouTubeID   string        `bson:"youtube_id" json:"youtube_id" validate:"required"`
-	Genre       []Genre       `bson:"genre" json:"genre" validate:"required,dive"`
-	AdminReview string        `bson:"admin_review" json:"admin_review"`
-	Ranking     Ranking       `bson:"ranking" json:"ranking" validate:"required"`
+	ID           bson.ObjectID `bson:"_id,omitempty" json:"_id,omitempty"`
+	ImdbID       string        `bson:"imdb_id" json:"imdb_id" validate:"required"`
+	Title        string        `bson:"title" json:"title" validate:"required,min=2,max=500"`
+	PosterPath   string        `bson:"poster_path" json:"poster_path" validate:"required,url"`
+	BackdropPath string        `bson:"backdrop_path,omitempty" json:"backdrop_path" validate:"omitempty,url"`
+	YouTubeID    string        `bson:"youtube_id" json:"youtube_id" validate:"required"`
+	Genre        []Genre       `bson:"genre" json:"genre" validate:"required,dive"`
+	AdminReview  string        `bson:"admin_review" json:"admin_review"`
+	Ranking      Ranking       `bson:"ranking" json:"ranking" validate:"required"`
 }
 
 // MovieUpdate holds an edit; empty fields are left unchanged.
 type MovieUpdate struct {
-	Title      string  `bson:"title,omitempty" json:"title" validate:"omitempty,min=2,max=500"`
-	PosterPath string  `bson:"poster_path,omitempty" json:"poster_path" validate:"omitempty,url"`
-	YouTubeID  string  `bson:"youtube_id,omitempty" json:"youtube_id"`
-	Genre      []Genre `bson:"genre,omitempty" json:"genre" validate:"omitempty,dive"`
+	Title        string  `bson:"title,omitempty" json:"title" validate:"omitempty,min=2,max=500"`
+	PosterPath   string  `bson:"poster_path,omitempty" json:"poster_path" validate:"omitempty,url"`
+	YouTubeID    string  `bson:"youtube_id,omitempty" json:"youtube_id"`
+	BackdropPath string  `bson:"backdrop_path,omitempty" json:"backdrop_path" validate:"omitempty,url"`
+	Genre        []Genre `bson:"genre,omitempty" json:"genre" validate:"omitempty,dive"`
 }

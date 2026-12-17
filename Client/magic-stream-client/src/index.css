@@ -1,0 +1,28 @@
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: radial-gradient(60rem 30rem at 70% -5%, var(--color-glow), transparent 70%) var(--color-paper);
+  color: var(--color-ink);
+  font: 400 var(--text-md)/1.6 var(--font-body);
+  min-height: 100vh;
+  color-scheme: dark;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-sm);
+  overflow-wrap: anywhere;
+}
+h1 { font-size: var(--text-display); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+a { color: var(--color-accent); }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

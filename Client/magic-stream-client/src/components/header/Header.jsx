@@ -1,77 +1,61 @@
-import Button from "react-bootstrap/Button";
-import Container from "react-bootstrap/Container";
-import Nav from "react-bootstrap/Nav";
-import Navbar from "react-bootstrap/Navbar";
-import {useNavigate, NavLink} from "react-router-dom";
+import {useState} from "react";
+import {Link, NavLink, useLocation} from "react-router-dom";
 import useAuth from "../../hook/useAuth";
 
 const Header = ({handleLogout}) => {
-  const navigate = useNavigate();
   const {auth} = useAuth();
+  const {pathname} = useLocation();
+  // Remembering where the menu was opened closes it after navigating.
+  const [openedAt, setOpenedAt] = useState(null);
+  const open = openedAt === pathname;
 
   return (
-    <Navbar
-      bg="dark"
-      variant="dark"
-      expand="lg"
-      stick="top"
-      className="shadow-sm"
-    >
-      <Container>
-        <Navbar.Brand>Magic Stream</Navbar.Brand>
-        <Navbar.Toggle aris-controls="main-navbar-nav" />
-        <Navbar.Collapse>
-          <Nav className="me-auto">
-            <Nav.Link as={NavLink} to="/">
-              Home
-            </Nav.Link>
-            <Nav.Link as={NavLink} to="/recommended">
-              Recommended
-            </Nav.Link>
-            {auth?.role === "ADMIN" && (
-              <Nav.Link as={NavLink} to="/admin/import">
-                Import
-              </Nav.Link>
-            )}
-          </Nav>
-          <Nav className="ms-auto align-items-center">
-            {auth ? (
-              <>
-                <span>
-                  Hello, <strong>{auth.first_name}</strong>
-                </span>
-                <Button
-                  variant="outline-light"
-                  size="sm"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  variant="outline-info"
-                  size="sm"
-                  className="me-2"
-                  onClick={() => navigate("/login")}
-                >
-                  Login
-                </Button>
-                <Button
-                  variant="info"
-                  size="sm"
-                  className="me-2"
-                  onClick={() => navigate("/register")}
-                >
-                  Register
-                </Button>
-              </>
-            )}
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+    <header className="wrap nav">
+      <Link to="/" className="brand">
+        Magic Stream
+      </Link>
+      <button
+        type="button"
+        className="btn nav-toggle"
+        aria-expanded={open}
+        aria-controls="main-menu"
+        onClick={() => setOpenedAt(open ? null : pathname)}
+      >
+        Menu
+      </button>
+      <nav id="main-menu" className={`nav-menu ${open ? "open" : ""}`}>
+        <NavLink to="/" className="nav-link" end>
+          Home
+        </NavLink>
+        <NavLink to="/recommended" className="nav-link">
+          Recommended
+        </NavLink>
+        {auth?.role === "ADMIN" && (
+          <NavLink to="/admin/import" className="nav-link">
+            Import
+          </NavLink>
+        )}
+        <div className="row nav-end">
+          {auth ? (
+            <>
+              <span className="muted">Hello, {auth.first_name}</span>
+              <button type="button" className="btn" onClick={handleLogout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn">
+                Sign in
+              </Link>
+              <Link to="/register" className="btn btn-primary">
+                Register
+              </Link>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 };
 

@@ -1,8 +1,9 @@
 import {useEffect, useState} from "react";
-import {Alert, Button, Container, Form} from "react-bootstrap";
 import {useNavigate, useParams} from "react-router-dom";
 import useAxiosPrivate from "../../hook/useAxiosPrivate";
 import Spinner from "../spinner/Spinner";
+import Field from "../ui/Field";
+import GenrePicker from "../ui/GenrePicker";
 
 const EditMovie = () => {
   const {imdb_id} = useParams();
@@ -27,11 +28,6 @@ const EditMovie = () => {
   const change = (field) => (e) =>
     setMovie({...movie, [field]: e.target.value});
 
-  const changeGenres = (e) => {
-    const ids = Array.from(e.target.selectedOptions, (o) => Number(o.value));
-    setMovie({...movie, genre: genres.filter((g) => ids.includes(g.genre_id))});
-  };
-
   const save = async (e) => {
     e.preventDefault();
     setError("");
@@ -43,14 +39,20 @@ const EditMovie = () => {
         youtube_id,
         genre,
       });
-      navigate("/");
+      navigate(`/movie/${imdb_id}`);
     } catch (err) {
       setError(err.response?.data?.error ?? "Could not save the movie");
     }
   };
 
   if (!movie) {
-    return error ? <Alert variant="danger">{error}</Alert> : <Spinner />;
+    return error ? (
+      <div className="wrap page">
+        <p className="notice notice-error">{error}</p>
+      </div>
+    ) : (
+      <Spinner />
+    );
   }
 
   const fields = [
@@ -60,39 +62,29 @@ const EditMovie = () => {
   ];
 
   return (
-    <Container className="py-4" style={{maxWidth: 600}}>
-      <h2 className="mb-3">Edit movie</h2>
-      {error && <Alert variant="danger">{error}</Alert>}
-      <Form onSubmit={save}>
+    <div className="wrap medium page">
+      <h2>Edit movie</h2>
+      {error && <p className="notice notice-error">{error}</p>}
+      <form onSubmit={save}>
         {fields.map(([name, label]) => (
-          <Form.Group key={name} controlId={name} className="mb-3">
-            <Form.Label>{label}</Form.Label>
-            <Form.Control value={movie[name]} onChange={change(name)} required />
-          </Form.Group>
+          <Field key={name} label={label} value={movie[name]} onChange={change(name)} required />
         ))}
-        <Form.Group controlId="genre" className="mb-3">
-          <Form.Label>Genres</Form.Label>
-          <Form.Select
-            multiple
-            required
-            value={movie.genre.map((g) => String(g.genre_id))}
-            onChange={changeGenres}
-          >
-            {genres.map((g) => (
-              <option key={g.genre_id} value={g.genre_id}>
-                {g.genre_name}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
-        <Button type="submit" className="me-2">
-          Save
-        </Button>
-        <Button variant="secondary" onClick={() => navigate("/")}>
-          Cancel
-        </Button>
-      </Form>
-    </Container>
+        <GenrePicker
+          label="Genres"
+          genres={genres}
+          selected={movie.genre}
+          onChange={(genre) => setMovie({...movie, genre})}
+        />
+        <div className="row">
+          <button type="submit" className="btn btn-primary" disabled={movie.genre.length === 0}>
+            Save
+          </button>
+          <button type="button" className="btn" onClick={() => navigate(`/movie/${imdb_id}`)}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
 

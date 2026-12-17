@@ -42,6 +42,7 @@ func NewRouter(movies *service.Movies, users *service.Users, importer *service.I
 		c.String(http.StatusOK, "Hello, MagicStreamMovies")
 	})
 	router.GET("/movies", h.listMovies)
+	router.GET("/movie/:imdb_id", h.getMovie)
 	router.GET("/genres", h.listGenres)
 	router.POST("/register", h.register)
 	router.POST("/login", middleware.RateLimit(12*time.Second, 5), h.login)
@@ -49,7 +50,6 @@ func NewRouter(movies *service.Movies, users *service.Users, importer *service.I
 	router.POST("/refresh", h.refresh)
 
 	protected := router.Group("/", middleware.Auth(tokens))
-	protected.GET("/movie/:imdb_id", h.getMovie)
 	protected.GET("/recommendedmovies", h.recommendedMovies)
 
 	admin := protected.Group("/", middleware.RequireAdmin())

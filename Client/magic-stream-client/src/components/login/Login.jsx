@@ -1,10 +1,8 @@
 import {useState} from "react";
-import Container from "react-bootstrap/Container";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
 import axiosClient from "../../api/axiosConfig";
 import {useNavigate, Link, useLocation} from "react-router-dom";
 import useAuth from "../../hook/useAuth";
+import Field from "../ui/Field";
 
 const Login = () => {
   const {setAuth} = useAuth();
@@ -25,91 +23,51 @@ const Login = () => {
 
     try {
       const response = await axiosClient.post("/login", {email, password});
-      console.log(response.data);
       if (response.data.error) {
         setError(response.data.error);
         return;
       }
-      // console.log(response.data);
       setAuth(response.data);
-
-      // localStorage.setItem('user', JSON.stringify(response.data));
-      // Handle successful login (e.g., store token, redirect)
       navigate(from, {replace: true});
-      //navigate('/');
     } catch (err) {
       console.error(err);
-      setError("Invalid email or password");
+      setError(err.response?.data?.error ?? "Could not sign in");
     } finally {
       setLoading(false);
     }
   };
   return (
-    <Container className="login-container d-flex align-items-center justify-content-center min-vh-100">
-      <div
-        className="login-card shadow p-4 rounded bg-white"
-        style={{maxWidth: 400, width: "100%"}}
-      >
-        <div className="text-center mb-4">
-          <h2 className="fw-bold">Sign In</h2>
-          <p className="text-muted">
-            Welcome back! Please login to your account.
-          </p>
-        </div>
-        {error && <div className="alert alert-danger py-2">{error}</div>}
-        <Form onSubmit={handleSubmit}>
-          <Form.Group controlId="formBasicEmail" className="mb-3">
-            <Form.Label>Email address</Form.Label>
-            <Form.Control
-              type="email"
-              placeholder="Enter email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoFocus
-            />
-          </Form.Group>
-
-          <Form.Group controlId="formBasicPassword" className="mb-3">
-            <Form.Label>Password</Form.Label>
-            <Form.Control
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </Form.Group>
-
-          <Button
-            variant="primary"
-            type="submit"
-            className="w-100 mb-2"
-            disabled={loading}
-            style={{fontWeight: 600, letterSpacing: 1}}
-          >
-            {loading ? (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm me-2"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-                Logging in...
-              </>
-            ) : (
-              "Login"
-            )}
-          </Button>
-        </Form>
-        <div className="text-center mt-3">
-          <span className="text-muted">Don't have an account? </span>
-          <Link to="/register" className="fw-semibold">
-            Register here
-          </Link>
-        </div>
-      </div>
-    </Container>
+    <div className="wrap narrow page">
+      <h2>Sign in</h2>
+      <p className="muted">Welcome back.</p>
+      {error && <p className="notice notice-error">{error}</p>}
+      <form onSubmit={handleSubmit}>
+        <Field
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoFocus
+        />
+        <Field
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+      </form>
+      <p className="muted">
+        New here? <Link to="/register">Create an account</Link>
+      </p>
+    </div>
   );
 };
+
 export default Login;
