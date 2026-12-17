@@ -1,0 +1,65 @@
+package handler
+
+import (
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/auth"
+	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/middleware"
+	"github.com/KumananEswaran/MagicStreamMovies/Server/MagicStreamMoviesServer/internal/service"
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+)
+
+type Handler struct {
+	movies *service.Movies
+	users  *service.Users
+	log    *slog.Logger
+}
+
+func NewRouter(movies *service.Movies, users *service.Users, tokens *auth.Manager, origins []string, log *slog.Logger) (*gin.Engine, error) {
+	h := &Handler{movies: movies, users: users, log: log}
+
+	router := gin.New()
+	// Without this, clients could spoof their IP and dodge the rate limit.
+	if err := router.SetTrustedProxies(nil); err != nil {
+		return nil, err
+	}
+
+	// CORS also rejects unknown origins with 403, which blocks cross-site form posts.
+	router.Use(middleware.Logger(log), gin.Recovery(), cors.New(cors.Config{
+		AllowOrigins:     origins,
+		AllowMethods:     []string{"GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		ExposeHeaders:    []string{"Content-Length"},
+		AllowCredentials: true,
+		MaxAge:           12 * time.Hour,
+	}))
+
+	router.GET("/hello", func(c *gin.Context) {
+		c.String(http.StatusOK, "Hello, MagicStreamMovies")
+	})
+	router.GET("/movies", h.listMovies)
+	router.GET("/genres", h.listGenres)
+	router.POST("/register", h.register)
+	router.POST("/login", middleware.RateLimit(12*time.Second, 5), h.login)
+	router.POST("/logout", h.logout)
+	router.POST("/refresh", h.refresh)
+
+	protected := router.Group("/", middleware.Auth(tokens))
+	protected.GET("/movie/:imdb_id", h.getMovie)
+	protected.GET("/recommendedmovies", h.recommendedMovies)
+
+	admin := protected.Group("/", middleware.RequireAdmin())
+	admin.POST("/addmovie", h.addMovie)
+	admin.PATCH("/updatereview/:imdb_id", h.updateReview)
+
+	return router, nil
+}
+
+// fail logs the cause and sends the client only a safe message.
+func (h *Handler) fail(c *gin.Context, status int, message string, err error) {
+	h.log.Error(message, "path", c.Request.URL.Path, "error", err)
+	c.JSON(status, gin.H{"error": message})
+}
