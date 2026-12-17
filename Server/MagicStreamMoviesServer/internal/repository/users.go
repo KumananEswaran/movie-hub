@@ -35,3 +35,10 @@ func (r *Users) SetTokens(ctx context.Context, userID, access, refresh string) e
 	})
 	return err
 }
+
+func (r *Users) SetPassword(ctx context.Context, email, hash string) error {
+	_, err := r.users.UpdateOne(ctx, bson.M{"email": email}, bson.M{
+		"$set": bson.M{"password": hash, "token": "", "refresh_token": "", "updated_at": time.Now()},
+	})
+	return err
+}

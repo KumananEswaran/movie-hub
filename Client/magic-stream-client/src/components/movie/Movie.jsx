@@ -21,6 +21,17 @@ const Movie = ({movie, updateMovieReview, onEdit, onDelete}) => {
             {movie.ranking.ranking_name}
           </span>
         )}
+        {movie.youtube_id && (
+          <Button
+            variant="dark"
+            className="mx-3 mt-2"
+            href={`https://www.youtube.com/watch?v=${encodeURIComponent(movie.youtube_id)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Watch trailer
+          </Button>
+        )}
         {updateMovieReview && (
           <Button
             variant="outline-info"

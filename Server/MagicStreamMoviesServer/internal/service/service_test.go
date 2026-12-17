@@ -86,6 +86,11 @@ func (f *fakeUsers) SetTokens(_ context.Context, _, access, refresh string) erro
 	return nil
 }
 
+func (f *fakeUsers) SetPassword(_ context.Context, _, hash string) error {
+	f.user.Password = hash
+	return nil
+}
+
 func TestAccountLifecycle(t *testing.T) {
 	ctx := context.Background()
 	store := &fakeUsers{}

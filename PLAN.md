@@ -48,9 +48,9 @@ Done when: an admin can import, edit and delete movies from the app.
 
 Seeding (`go run ./cmd/seed`), so later phases have content:
 
-- [ ] Import a set list of movies using the importer
-- [ ] Create a demo user (with favourite genres) and a demo admin
-- [ ] Safe to run twice without duplicates
+- [x] Import a set list of movies using the importer
+- [x] Create a demo user (with favourite genres) and a demo admin
+- [x] Safe to run twice without duplicates
 
 ## Phase 2: UI redesign (Hallmark)
 

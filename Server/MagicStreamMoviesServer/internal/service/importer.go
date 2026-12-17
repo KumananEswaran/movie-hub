@@ -26,6 +26,7 @@ type Catalog interface {
 
 type ImportResult struct {
 	TMDBID int    `json:"tmdb_id"`
+	ImdbID string `json:"imdb_id,omitempty"`
 	Title  string `json:"title,omitempty"`
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
@@ -68,7 +69,7 @@ func (s *Importer) Import(ctx context.Context, ids []int) ([]ImportResult, error
 	// Saving is sequential so two movies can't create the same new genre.
 	results := make([]ImportResult, len(ids))
 	for i, id := range ids {
-		results[i] = ImportResult{TMDBID: id, Title: details[i].Title}
+		results[i] = ImportResult{TMDBID: id, ImdbID: details[i].ImdbID, Title: details[i].Title}
 		if fetchErrs[i] != nil {
 			results[i].Status, results[i].Reason = StatusFailed, "could not fetch from TMDB"
 			continue

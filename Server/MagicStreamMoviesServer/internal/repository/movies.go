@@ -66,6 +66,11 @@ func (r *Movies) Delete(ctx context.Context, imdbID string) error {
 	return nil
 }
 
+func (r *Movies) AddRankings(ctx context.Context, rankings []models.Ranking) error {
+	_, err := r.rankings.InsertMany(ctx, rankings)
+	return err
+}
+
 func (r *Movies) AddGenre(ctx context.Context, genre models.Genre) error {
 	_, err := r.genres.InsertOne(ctx, genre)
 	return err

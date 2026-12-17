@@ -23,6 +23,7 @@ type UserStore interface {
 	ByID(ctx context.Context, userID string) (models.User, error)
 	Insert(ctx context.Context, user models.User) (any, error)
 	SetTokens(ctx context.Context, userID, access, refresh string) error
+	SetPassword(ctx context.Context, email, hash string) error
 }
 
 type Tokens struct {
@@ -40,6 +41,11 @@ func NewUsers(store UserStore, tokens *auth.Manager) *Users {
 }
 
 func (s *Users) Register(ctx context.Context, user models.User) (any, error) {
+	return s.CreateAccount(ctx, user, "USER")
+}
+
+// CreateAccount lets trusted callers, such as the seed command, choose the role.
+func (s *Users) CreateAccount(ctx context.Context, user models.User, role string) (any, error) {
 	_, err := s.store.ByEmail(ctx, user.Email)
 	if err == nil {
 		return nil, repository.ErrDuplicate
@@ -53,7 +59,6 @@ func (s *Users) Register(ctx context.Context, user models.User) (any, error) {
 		return nil, err
 	}
 
-	// Never trust client-supplied identity, role or token fields.
 	now := time.Now()
 	return s.store.Insert(ctx, models.User{
 		UserID:          bson.NewObjectID().Hex(),
@@ -61,11 +66,20 @@ func (s *Users) Register(ctx context.Context, user models.User) (any, error) {
 		LastName:        user.LastName,
 		Email:           user.Email,
 		Password:        string(hash),
-		Role:            "USER",
+		Role:            role,
 		CreatedAt:       now,
 		UpdatedAt:       now,
 		FavouriteGenres: user.FavouriteGenres,
 	})
+}
+
+// ResetPassword also signs the account out everywhere.
+func (s *Users) ResetPassword(ctx context.Context, email, password string) error {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	return s.store.SetPassword(ctx, email, string(hash))
 }
 
 func (s *Users) Login(ctx context.Context, email, password string) (models.User, Tokens, error) {
@@ -104,7 +118,6 @@ func (s *Users) Refresh(ctx context.Context, refresh string) (Tokens, error) {
 	return s.issue(ctx, user)
 }
 
-// Logout revokes the stored tokens of whoever owns either token.
 func (s *Users) Logout(ctx context.Context, tokens Tokens) error {
 	claims, err := s.tokens.ValidateRefresh(tokens.Refresh)
 	if err != nil {
