@@ -2,6 +2,30 @@
 
 Goal: a portfolio project for Go developer roles, with a watch party, audience reviews, TMDB import and a redesigned UI.
 
+## Current status (2026-12-17)
+
+Phases 0, 1 and 2 are built and committed (latest `ddec5e7`). **Next: phase 3.** Nothing has been pushed.
+
+How the code is laid out:
+
+- Server: `main.go`, `cmd/seed`, `internal/{config,models,auth,repository,service,handler,middleware,ai,tmdb,seed}`
+- Client: design tokens in `src/tokens.css`, rules in `design.md` at the repo root, shared pieces in `src/components/ui`
+- Public: `GET /movies` and `GET /movie/:imdb_id`. Admin routes require the `ADMIN` role.
+
+To run: `go run .` (server), `npm run dev` (client), `go run ./cmd/seed` (demo data).
+
+Phase 3 starting points:
+
+- The movie page (`components/detail/MovieDetail.jsx`) is where audience reviews go.
+- The classifier is `internal/ai`; ranking matching is `matchRanking` in `internal/service/movies.go`.
+- Ranking value `999` means unranked. Recommendations sort ascending, so 1 is best.
+- Transactions need a replica set.
+
+Small leftovers:
+
+- `go test -race` has not run (no C compiler on this machine).
+- Highlander 2 has ranking name `bad` instead of `Bad` (value 4 is correct).
+
 ## Order of work
 
 | Phase | What | Why here |
@@ -29,6 +53,8 @@ Goal: a portfolio project for Go developer roles, with a watch party, audience r
 Done when: the app behaves as before and `go test ./...` passes.
 
 ## Phase 1: TMDB import and movie CRUD
+
+Status: done.
 
 | Endpoint (admin) | Purpose |
 |---|---|
@@ -62,7 +88,7 @@ Seeding (`go run ./cmd/seed`), so later phases have content:
 6. Add new pages: movie detail with trailer player, and admin import.
 7. Check at 320, 375, 414 and 768 px wide, plus loading, empty and error states.
 
-Status: done.
+Status: done. Movie page, banner and Bootstrap removal included.
 
 Existing routes stay. Watch room and review screens use the same design when built.
 
@@ -85,13 +111,16 @@ Data: a `reviews` collection with movie, user, text, status (`pending`, `process
 - A review stuck in `processing` after a crash goes back to `pending`.
 - Update the review and the movie's average in one transaction, so nothing is counted twice.
 - Edits and deletes adjust the average. An edited review ignores the result of an older analysis.
-- The admin review stays as an editor's note; the movie ranking comes from audience reviews.
+- The admin review stays as an editor's note. Its ranking is shown until the first audience review is analysed, and again if all audience reviews are removed.
+- Reviews are at most 1,000 characters, and posting and editing are rate limited, to cap OpenAI cost.
+- Others see only the reviewer's first name.
 
 Done when: posting a review returns immediately, and pending reviews survive a restart.
 
 Seeding:
 
 - [ ] Add labelled sample reviews with rankings already set, so no OpenAI calls are needed
+- [ ] Write them from 3 sample accounts, so the demo user can still post on any movie
 
 ## Phase 4: watch party
 
