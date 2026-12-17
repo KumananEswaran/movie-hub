@@ -73,6 +73,11 @@ func (s *Users) CreateAccount(ctx context.Context, user models.User, role string
 	})
 }
 
+func (s *Users) IDByEmail(ctx context.Context, email string) (string, error) {
+	user, err := s.store.ByEmail(ctx, email)
+	return user.UserID, err
+}
+
 // ResetPassword also signs the account out everywhere.
 func (s *Users) ResetPassword(ctx context.Context, email, password string) error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)

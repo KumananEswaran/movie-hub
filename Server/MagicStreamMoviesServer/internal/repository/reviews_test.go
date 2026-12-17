@@ -136,4 +136,11 @@ func TestReviewStore(t *testing.T) {
 		check(reviews.Delete(ctx, review.ID))
 	}
 	wantMovie("all deleted", "Okay", 0)
+
+	sample := models.Review{ImdbID: "tt1", UserID: "s1", Status: models.ReviewDone, Ranking: testRankings[1]}
+	check(reviews.AddRanked(ctx, sample))
+	if err := reviews.AddRanked(ctx, sample); err != ErrDuplicate {
+		t.Errorf("same sample twice: %v", err)
+	}
+	wantMovie("sample counted once", "Good", 1)
 }

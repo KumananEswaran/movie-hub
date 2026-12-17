@@ -50,7 +50,7 @@ func run() error {
 	users := service.NewUsers(repository.NewUsers(db), auth.NewManager(cfg.AccessSecret, cfg.RefreshSecret))
 
 	fmt.Println("seeding database:", cfg.DatabaseName)
-	return seed.Run(ctx, os.Stdout, movies, service.NewImporter(tmdb.New(cfg.TMDBKey), movies), users, []seed.Account{
+	return seed.Run(ctx, os.Stdout, movies, service.NewImporter(tmdb.New(cfg.TMDBKey), movies), users, repository.NewReviews(db), []seed.Account{
 		{Email: "demo.user@example.com", Password: password("DEMO_USER_PASSWORD"), Role: "USER"},
 		{Email: "demo.admin@example.com", Password: password("DEMO_ADMIN_PASSWORD"), Role: "ADMIN"},
 	})

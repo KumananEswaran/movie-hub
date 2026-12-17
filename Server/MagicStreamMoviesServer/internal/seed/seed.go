@@ -46,6 +46,7 @@ type Importer interface {
 type Accounts interface {
 	CreateAccount(ctx context.Context, user models.User, role string) (any, error)
 	ResetPassword(ctx context.Context, email, password string) error
+	IDByEmail(ctx context.Context, email string) (string, error)
 }
 
 type Account struct {
@@ -55,7 +56,7 @@ type Account struct {
 }
 
 // Run is safe to repeat: movies are left alone, and demo passwords are reset.
-func Run(ctx context.Context, out io.Writer, store Store, importer Importer, accounts Accounts, demo []Account) error {
+func Run(ctx context.Context, out io.Writer, store Store, importer Importer, accounts Accounts, reviews Reviews, demo []Account) error {
 	rankings, err := store.Rankings(ctx)
 	if err != nil {
 		return fmt.Errorf("read rankings: %w", err)
@@ -81,7 +82,7 @@ func Run(ctx context.Context, out io.Writer, store Store, importer Importer, acc
 	fmt.Fprintf(out, "movies: %d imported, %d skipped, %d failed\n",
 		counts[service.StatusImported], counts[service.StatusSkipped], counts[service.StatusFailed])
 
-	if err := addReviews(ctx, out, store, results); err != nil {
+	if err := addReviews(ctx, out, store, accounts, reviews, results); err != nil {
 		return err
 	}
 
@@ -119,7 +120,7 @@ func Run(ctx context.Context, out io.Writer, store Store, importer Importer, acc
 	return nil
 }
 
-func addReviews(ctx context.Context, out io.Writer, store Store, results []service.ImportResult) error {
+func addReviews(ctx context.Context, out io.Writer, store Store, accounts Accounts, reviews Reviews, results []service.ImportResult) error {
 	rankings, err := store.Rankings(ctx)
 	if err != nil {
 		return fmt.Errorf("read rankings: %w", err)
@@ -149,6 +150,6 @@ func addReviews(ctx context.Context, out io.Writer, store Store, results []servi
 		}
 		added++
 	}
-	fmt.Fprintf(out, "reviews: %d added\n", added)
-	return nil
+	fmt.Fprintf(out, "editor's notes: %d added\n", added)
+	return addAudience(ctx, out, reviews, accounts, ranked, results)
 }

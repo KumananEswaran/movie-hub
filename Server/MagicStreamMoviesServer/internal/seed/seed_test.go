@@ -15,6 +15,18 @@ type fake struct {
 	users    map[string]models.User
 	reviews  map[string]models.Movie
 	writes   int
+	audience map[string]models.Review
+}
+
+func (f *fake) IDByEmail(_ context.Context, email string) (string, error) { return email, nil }
+
+func (f *fake) AddRanked(_ context.Context, r models.Review) error {
+	key := r.ImdbID + "/" + r.UserID
+	if _, ok := f.audience[key]; ok {
+		return repository.ErrDuplicate
+	}
+	f.audience[key] = r
+	return nil
 }
 
 func (f *fake) Rankings(context.Context) ([]models.Ranking, error) { return f.rankings, nil }
@@ -55,20 +67,30 @@ func (f *fake) ResetPassword(_ context.Context, email, password string) error {
 }
 
 func TestRunTwice(t *testing.T) {
-	f := &fake{users: map[string]models.User{}, reviews: map[string]models.Movie{"kept": {AdminReview: "mine"}}}
+	f := &fake{users: map[string]models.User{}, reviews: map[string]models.Movie{"kept": {AdminReview: "mine"}},
+		audience: map[string]models.Review{}}
 	demo := []Account{{"u@x.dev", "secret1", "USER"}, {"a@x.dev", "secret2", "ADMIN"}}
 
 	for range 2 {
-		if err := Run(context.Background(), io.Discard, f, f, f, demo); err != nil {
+		if err := Run(context.Background(), io.Discard, f, f, f, f, demo); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	if len(f.rankings) != len(defaultRankings) || len(f.users) != 2 {
+	if len(f.rankings) != len(defaultRankings) || len(f.users) != 2+len(viewers) {
 		t.Errorf("rankings = %d, users = %d", len(f.rankings), len(f.users))
 	}
 	if f.writes != 1 || f.reviews["new"].Ranking.RankingValue != 1 || f.reviews["kept"].AdminReview != "mine" {
 		t.Errorf("writes = %d, reviews = %v", f.writes, f.reviews)
+	}
+	// Two movies imported or skipped, two reviews each, none for the failed one.
+	if len(f.audience) != 4 {
+		t.Errorf("audience reviews = %d, want 4", len(f.audience))
+	}
+	for _, r := range f.audience {
+		if r.Status != models.ReviewDone || r.Ranking.RankingValue == 999 {
+			t.Errorf("review = %+v", r)
+		}
 	}
 	admin := f.users["a@x.dev"]
 	if admin.Role != "ADMIN" || len(admin.FavouriteGenres) != 1 || admin.FavouriteGenres[0].GenreName != "Drama" {

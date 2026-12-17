@@ -86,6 +86,15 @@ func (r *Reviews) Delete(ctx context.Context, id bson.ObjectID) error {
 	})
 }
 
+func (r *Reviews) AddRanked(ctx context.Context, review models.Review) error {
+	return r.transaction(ctx, func(ctx context.Context) error {
+		if _, err := insert(ctx, r.reviews, review); err != nil {
+			return err
+		}
+		return r.addScore(ctx, review.ImdbID, review.Ranking.RankingValue, 1)
+	})
+}
+
 // Claim takes the oldest due review. The update is atomic, so two workers never get the same one.
 func (r *Reviews) Claim(ctx context.Context, now time.Time) (models.Review, error) {
 	var review models.Review
