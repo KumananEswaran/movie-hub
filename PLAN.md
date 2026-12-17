@@ -4,22 +4,26 @@ Goal: a portfolio project for Go developer roles, with a watch party, audience r
 
 ## Current status (2026-12-17)
 
-Phases 0, 1 and 2 are built and committed (latest `ddec5e7`). **Next: phase 3.** Nothing has been pushed.
+Phases 0 to 3 are built and committed. **Next: check phase 3 by hand, then phase 4.** Nothing has been pushed.
 
 How the code is laid out:
 
-- Server: `main.go`, `cmd/seed`, `internal/{config,models,auth,repository,service,handler,middleware,ai,tmdb,seed}`
+- Server: `main.go`, `cmd/seed`, `internal/{config,models,auth,repository,service,worker,handler,middleware,ai,tmdb,seed}`
 - Client: design tokens in `src/tokens.css`, rules in `design.md` at the repo root, shared pieces in `src/components/ui`
 - Public: `GET /movies` and `GET /movie/:imdb_id`. Admin routes require the `ADMIN` role.
 
 To run: `go run .` (server), `npm run dev` (client), `go run ./cmd/seed` (demo data).
 
-Phase 3 starting points:
+Good to know:
 
-- The movie page (`components/detail/MovieDetail.jsx`) is where audience reviews go.
-- The classifier is `internal/ai`; ranking matching is `matchRanking` in `internal/service/movies.go`.
+- Reviews: rules in `internal/service/reviews.go`, workers in `internal/worker`, transactions in `internal/repository/reviews.go`.
 - Ranking value `999` means unranked. Recommendations sort ascending, so 1 is best.
 - Transactions need a replica set.
+
+Still to check for phase 3:
+
+- The transaction test has not run; it needs `MONGODB_TEST_URI` pointing at a throwaway replica set.
+- No review has been analysed by the real OpenAI API yet.
 
 Small leftovers:
 
@@ -96,6 +100,8 @@ Done when: no page still has the old styling.
 
 ## Phase 3: audience reviews
 
+Status: built; see the checks listed under current status.
+
 Data: a `reviews` collection with movie, user, text, status (`pending`, `processing`, `done`, `failed`), ranking, attempts and timestamps. One review per user per movie.
 
 | Endpoint | Purpose |
@@ -119,8 +125,8 @@ Done when: posting a review returns immediately, and pending reviews survive a r
 
 Seeding:
 
-- [ ] Add labelled sample reviews with rankings already set, so no OpenAI calls are needed
-- [ ] Write them from 3 sample accounts, so the demo user can still post on any movie
+- [x] Add labelled sample reviews with rankings already set, so no OpenAI calls are needed
+- [x] Write them from 3 sample accounts, so the demo user can still post on any movie
 
 ## Phase 4: watch party
 
