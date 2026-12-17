@@ -44,6 +44,13 @@ func EnsureIndexes(ctx context.Context, db *mongo.Database) error {
 			errs = append(errs, fmt.Errorf("index %s.%s: %w", collection, field, err))
 		}
 	}
+	_, err := db.Collection("reviews").Indexes().CreateMany(ctx, []mongo.IndexModel{
+		{Keys: bson.D{{Key: "imdb_id", Value: 1}, {Key: "user_id", Value: 1}}, Options: options.Index().SetUnique(true)},
+		{Keys: bson.D{{Key: "status", Value: 1}, {Key: "run_after", Value: 1}}},
+	})
+	if err != nil {
+		errs = append(errs, fmt.Errorf("index reviews: %w", err))
+	}
 	return errors.Join(errs...)
 }
 

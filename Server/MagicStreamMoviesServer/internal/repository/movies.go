@@ -12,6 +12,7 @@ import (
 
 type Movies struct {
 	movies   *mongo.Collection
+	reviews  *mongo.Collection
 	genres   *mongo.Collection
 	rankings *mongo.Collection
 }
@@ -19,6 +20,7 @@ type Movies struct {
 func NewMovies(db *mongo.Database) *Movies {
 	return &Movies{
 		movies:   db.Collection("movies"),
+		reviews:  db.Collection("reviews"),
 		genres:   db.Collection("genres"),
 		rankings: db.Collection("rankings"),
 	}
@@ -63,7 +65,8 @@ func (r *Movies) Delete(ctx context.Context, imdbID string) error {
 	if result.DeletedCount == 0 {
 		return ErrNotFound
 	}
-	return nil
+	_, err = r.reviews.DeleteMany(ctx, bson.M{"imdb_id": imdbID})
+	return err
 }
 
 func (r *Movies) AddRankings(ctx context.Context, rankings []models.Ranking) error {
@@ -85,10 +88,17 @@ func (r *Movies) Insert(ctx context.Context, movie models.Movie) (any, error) {
 }
 
 func (r *Movies) UpdateReview(ctx context.Context, imdbID, review string, ranking models.Ranking) error {
-	result, err := r.movies.UpdateOne(ctx,
-		bson.M{"imdb_id": imdbID},
-		bson.M{"$set": bson.M{"admin_review": review, "ranking": ranking}},
-	)
+	// $literal stops review text that starts with "$" being read as a field name.
+	update := mongo.Pipeline{{{Key: "$set", Value: bson.M{
+		"admin_review":   bson.M{"$literal": review},
+		"editor_ranking": bson.M{"$literal": ranking},
+		"ranking": bson.M{"$cond": bson.A{
+			bson.M{"$gt": bson.A{bson.M{"$ifNull": bson.A{"$audience_count", 0}}, 0}},
+			"$ranking",
+			bson.M{"$literal": ranking},
+		}},
+	}}}}
+	result, err := r.movies.UpdateOne(ctx, bson.M{"imdb_id": imdbID}, update)
 	if err != nil {
 		return err
 	}

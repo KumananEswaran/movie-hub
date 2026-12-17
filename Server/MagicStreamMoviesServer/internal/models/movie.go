@@ -24,6 +24,11 @@ type Movie struct {
 	Genre        []Genre       `bson:"genre" json:"genre" validate:"required,dive"`
 	AdminReview  string        `bson:"admin_review" json:"admin_review"`
 	Ranking      Ranking       `bson:"ranking" json:"ranking" validate:"required"`
+
+	// Ranking is what's shown; these keep what it's worked out from.
+	EditorRanking *Ranking `bson:"editor_ranking,omitempty" json:"-"`
+	AudienceTotal int      `bson:"audience_total,omitempty" json:"-"`
+	AudienceCount int      `bson:"audience_count,omitempty" json:"audience_count"`
 }
 
 // MovieUpdate holds an edit; empty fields are left unchanged.

@@ -70,6 +70,7 @@ func (h *Handler) addMovie(c *gin.Context) {
 		return
 	}
 
+	movie.AudienceCount = 0
 	ctx, cancel := requestContext(c)
 	defer cancel()
 
