@@ -78,7 +78,7 @@ func run(log *slog.Logger) error {
 		<-workersDone
 	}()
 
-	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), reviews, importer, tokens, cfg.AllowedOrigins, log)
+	router, err := handler.NewRouter(movies, service.NewUsers(userRepo, tokens), reviews, importer, tokens, cfg.AllowedOrigins, cfg.ProxyHops, log)
 	if err != nil {
 		return err
 	}

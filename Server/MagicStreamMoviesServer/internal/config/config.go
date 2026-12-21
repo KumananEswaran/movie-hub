@@ -20,6 +20,7 @@ type Config struct {
 	PromptTemplate   string
 	RecommendedLimit int64
 	AllowedOrigins   []string
+	ProxyHops        int
 }
 
 // Load reads .env (if present) and the environment once, at startup.
@@ -40,6 +41,10 @@ func Load() (Config, error) {
 
 	if n, err := strconv.ParseInt(os.Getenv("RECOMMENDED_MOVIE_LIMIT"), 10, 64); err == nil && n > 0 {
 		cfg.RecommendedLimit = n
+	}
+
+	if n, err := strconv.Atoi(os.Getenv("PROXY_HOPS")); err == nil && n > 0 {
+		cfg.ProxyHops = n
 	}
 
 	for _, origin := range strings.Split(valueOr("ALLOWED_ORIGINS", "http://localhost:5173"), ",") {
