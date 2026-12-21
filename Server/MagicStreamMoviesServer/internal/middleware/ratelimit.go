@@ -16,8 +16,8 @@ type client struct {
 	seen    time.Time
 }
 
-// RateLimit allows each client IP a burst of requests, refilled one per interval.
-func RateLimit(every time.Duration, burst int) gin.HandlerFunc {
+// RateLimit allows each key a burst of requests, refilled one per interval.
+func RateLimit(every time.Duration, burst int, key func(*gin.Context) string) gin.HandlerFunc {
 	var (
 		mu        sync.Mutex
 		clients   = map[string]*client{}
@@ -49,7 +49,7 @@ func RateLimit(every time.Duration, burst int) gin.HandlerFunc {
 	}
 
 	return func(c *gin.Context) {
-		if !allow(c.ClientIP()) {
+		if !allow(key(c)) {
 			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "Too many attempts, try again shortly"})
 			return
 		}

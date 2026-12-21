@@ -48,7 +48,7 @@ func TestReviewEndpoints(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	tokens := auth.NewManager("access", "refresh")
 	reviews := service.NewReviews(&stubReviews{}, stubMovies{}, stubUsers{}, func() {})
-	router, err := NewRouter(nil, nil, reviews, nil, tokens, []string{allowed}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	router, err := NewRouter(nil, nil, reviews, nil, tokens, []string{allowed}, 0, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}

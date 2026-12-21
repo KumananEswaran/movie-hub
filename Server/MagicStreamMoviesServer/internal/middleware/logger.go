@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func Logger(log *slog.Logger) gin.HandlerFunc {
+func Logger(log *slog.Logger, proxyHops int) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
 		c.Next()
@@ -15,6 +15,7 @@ func Logger(log *slog.Logger) gin.HandlerFunc {
 			"method", c.Request.Method,
 			"path", c.Request.URL.Path,
 			"status", c.Writer.Status(),
+			"client", ClientIP(c, proxyHops),
 			"duration", time.Since(start),
 		)
 	}
